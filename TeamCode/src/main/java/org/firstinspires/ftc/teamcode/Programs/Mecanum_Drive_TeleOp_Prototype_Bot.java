@@ -49,7 +49,7 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private final ElapsedTime timer = new ElapsedTime();
 
     private double targetRPMPollen = 4600;
-    private double targetRPMNectar = 3000;
+    private double targetRPMNectar = 3500;
     private double targetTPSPollen;
     private double targetTPSNectar;
 
@@ -205,7 +205,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         telemetry.addData("Heading (deg)", Math.toDegrees(botHeading));
         telemetry.addData("FL/FR", "%.2f / %.2f", flPower, frPower);
         telemetry.addData("BL/BR", "%.2f / %.2f", blPower, brPower);
-
+        telemetry.addData("Target RPM for pollen", targetRPMPollen);
+        telemetry.addData("Target RPM for nectar", targetRPMNectar);
 
 
         // ---- Telemetry ----
