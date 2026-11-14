@@ -4,36 +4,35 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
-import com.sun.tools.javac.main.Option;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 @TeleOp
 public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
-    private DcMotor frontRightMotor, frontLeftMotor, rearRightMotor, rearLeftMotor;
+    private DcMotor rightFront, leftFront, rightBack, leftBack;
 
-    private DcMotor intakeMotor;
+    private DcMotor intake;
 
-    private DcMotorEx shooterMotor;
+    private DcMotorEx nectarShooter;
+    private DcMotorEx pollenShooter;
 
-    private CRServo rightIntakeServo, leftIntakeServo;
-    private CRServo transferServo;
+    private CRServo pollenTransfer, transferServo;
+    private Servo nectarTransfer;
 
     private IMU imu;
 
 
 
-    //These are all the variables for the PIDF For the FlyWheel
+    //These are all the variables for the PIDF For the FlyWheel 1
     static final double TICKS_PER_REV = 28.0;
     static final double MAX_RPM = 6000.0;
     static final double MAX_TPS = MAX_RPM / 60 * TICKS_PER_REV; // 2800
@@ -49,8 +48,10 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private VoltageSensor battery;
     private final ElapsedTime timer = new ElapsedTime();
 
-    private double targetRPM = 4550;
-    private double targetTPS;
+    private double targetRPMPollen = 4600;
+    private double targetRPMNectar = 3000;
+    private double targetTPSPollen;
+    private double targetTPSNectar;
 
 
     private boolean lastUp = false;
@@ -60,49 +61,51 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
     @Override
     public void init() {
-        frontRightMotor = hardwareMap.get(DcMotor.class, "frontRightMotor");
-        frontLeftMotor = hardwareMap.get(DcMotor.class, "frontLeftMotor");
-        rearRightMotor = hardwareMap.get(DcMotor.class, "rearRightMotor");
-        rearLeftMotor = hardwareMap.get(DcMotor.class, "rearLeftMotor");
+        rightFront = hardwareMap.get(DcMotor.class, "rightFront");
+        leftFront = hardwareMap.get(DcMotor.class, "leftFront");
+        rightBack = hardwareMap.get(DcMotor.class, "rightBack");
+        leftBack = hardwareMap.get(DcMotor.class, "leftBack");
 
-        shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
-        intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
+        nectarShooter = hardwareMap.get(DcMotorEx.class, "nectarShooter");
+        pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenShooter");
+        intake = hardwareMap.get(DcMotor.class, "intake");
 
-        rightIntakeServo = hardwareMap.get(CRServo.class, "frontRightServo");
-        leftIntakeServo = hardwareMap.get(CRServo.class, "frontLeftServo");
-        transferServo = hardwareMap.get(CRServo.class, "shooterServo");
+        pollenTransfer = hardwareMap.get(CRServo.class, "pollenTransfer");
+        nectarTransfer = hardwareMap.get(Servo.class, "nectarTransfer");
+        transferServo = hardwareMap.get(CRServo.class, "transferServo");
 
-        frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        rearLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
+        leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        shooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        nectarShooter.setDirection(DcMotorSimple.Direction.FORWARD);
+        pollenShooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        rightIntakeServo.setDirection(CRServo.Direction.FORWARD);
-        leftIntakeServo.setDirection(CRServo.Direction.REVERSE);
+        pollenTransfer.setDirection(CRServo.Direction.FORWARD);
+        nectarTransfer.setDirection(Servo.Direction.FORWARD);
         transferServo.setDirection(CRServo.Direction.FORWARD);
 
-        frontRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        frontLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rearRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rearLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightFront.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        leftFront.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightBack.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        leftBack.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
-        frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rearRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rearLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        shooterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        nectarShooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        nectarShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        nectarShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
 
         imu = hardwareMap.get(IMU.class, "imu");
 
         RevHubOrientationOnRobot.LogoFacingDirection logoDirection =
-                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
+                RevHubOrientationOnRobot.LogoFacingDirection.LEFT;
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
 
@@ -115,7 +118,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
 
 
-        shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        nectarShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        pollenShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         // flywheel.setDirection(DcMotor.Direction.REVERSE);
 
 
@@ -131,38 +135,42 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         boolean up = gamepad1.dpad_up;
         boolean down = gamepad1.dpad_down;
 
-        if (up && !lastUp)     targetRPM = Math.min(MAX_RPM, targetRPM + RPM_STEP);
-        if (down && !lastDown) targetRPM = Math.max(0.0  , targetRPM - RPM_STEP);
+        if (up && !lastUp)     targetRPMPollen = Math.min(MAX_RPM, targetRPMPollen + RPM_STEP);
+        if (down && !lastDown) targetRPMPollen = Math.max(0.0  , targetRPMPollen - RPM_STEP);
+        if (up && !lastUp)     targetRPMNectar = Math.min(MAX_RPM, targetRPMNectar + RPM_STEP);
+        if (down && !lastDown) targetRPMNectar = Math.max(0.0  , targetRPMNectar - RPM_STEP);
 
-        targetTPS = targetRPM / 60 * TICKS_PER_REV;
+        targetTPSPollen = targetRPMPollen / 60 * TICKS_PER_REV;
+        targetTPSNectar = targetRPMNectar / 60 * TICKS_PER_REV;
 
         lastUp = up;
         lastDown = down;
 
         // Target velocity in encoder counts per second
-        double targetTicksPerSec = (targetRPM / 60.0) * TICKS_PER_REV;
+        // I think this part is reapeated? double targetTicksPerSec = (targetRPMPollen / 60.0) * TICKS_PER_REV;
 
         // Current speed readings
-        double currentTicksPerSec = shooterMotor.getVelocity();
-        double currentRpm = (currentTicksPerSec / 60) * TICKS_PER_REV;
-
+        double currentTPSNectar = nectarShooter.getVelocity();
+        double currentRpmNectar = (currentTPSNectar / 60) * TICKS_PER_REV;
+        double currentTPSPollen = pollenShooter.getVelocity();
+        double currentRpmPollen = (currentTPSPollen / 60) * TICKS_PER_REV;
         // PF algorithm math
-        double error = targetTicksPerSec - currentTicksPerSec;
-        double feedForward = kF * targetTicksPerSec;
-        double proportional = kP * error;
+        double errorNectar = targetTPSNectar - currentTPSNectar;
+        double feedForwardNectar = kF * targetTPSNectar;
+        double proportionalNectar = kP * errorNectar;
 
         // Prevent reversing by clamping lower bound to 0.0
-        double commandedPower = Range.clip(feedForward + proportional, 0.0, 1.0);
+        double commandedPowerNectar = Range.clip(feedForwardNectar + proportionalNectar, 0.0, 1.0);
 
-        if(gamepad1.right_trigger>0.1) {
-            shooterMotor.setPower(commandedPower);
-        }else{
-            shooterMotor.setPower(0);
-        }
+        double errorPollen = targetTPSPollen - currentTPSPollen;
+        double feedForwardPollen = kF * targetTPSPollen;
+        double proportionalPollen = kP * errorPollen;
 
-
+        double commandedPowerPollen = Range.clip(feedForwardPollen + proportionalPollen, 0.0, 1.0);
 
 
+        pollenShooter.setPower(commandedPowerPollen);
+        nectarShooter.setPower(commandedPowerNectar);
 
         //Field Centric Code
         double y  = -gamepad1.left_stick_y;
@@ -189,10 +197,10 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         double frPower = (rotY - rotX - rx) / denominator;
         double brPower = (rotY + rotX - rx) / denominator;
 
-        frontLeftMotor.setPower(flPower * speed);
-        rearLeftMotor.setPower(blPower * speed);
-        frontRightMotor.setPower(frPower * speed);
-        rearRightMotor.setPower(brPower * speed);
+        leftFront.setPower(flPower * speed);
+        leftBack.setPower(blPower * speed);
+        rightFront.setPower(frPower * speed);
+        rightBack.setPower(brPower * speed);
 
         telemetry.addData("Heading (deg)", Math.toDegrees(botHeading));
         telemetry.addData("FL/FR", "%.2f / %.2f", flPower, frPower);
@@ -201,43 +209,51 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
 
         // ---- Telemetry ----
-        double actualRPM = (shooterMotor.getVelocity() / 60.0) * TICKS_PER_REV;
-        telemetry.addData("Target RPM", "%.0f", targetRPM);
-        telemetry.addData("Actual RPM", "%.0f", actualRPM);
-        telemetry.addData("Error RPM", "%.0f", targetRPM - actualRPM);
-        telemetry.addData("Power", "%.3f", shooterMotor.getPower());
+        /*double actualRPMNectar = (nectarShooter.getVelocity() / 60.0) * TICKS_PER_REV;
+        telemetry.addData("Target RPM Nectar", "%.0f", targetRPMNectar);
+        telemetry.addData("Actual RPM Nectar", "%.0f", actualRPMNectar);
+        telemetry.addData("Error RPM Nectar", "%.0f", targetRPMNectar - actualRPMNectar);
+        telemetry.addData("Power Nectar", "%.3f", nectarShooter.getPower());
+        double actualRPMPollen = (pollenShooter.getVelocity() / 60.0) * TICKS_PER_REV;
+        telemetry.addData("Target RPM Pollen", "%.0f", targetRPMPollen);
+        telemetry.addData("Actual RPM Pollen", "%.0f", actualRPMPollen);
+        telemetry.addData("Error RPM Pollen", "%.0f", targetRPMPollen - actualRPMPollen);
+        telemetry.addData("Power Pollen", "%.3f", pollenShooter.getPower());
         telemetry.addData("Battery", "%.2f V", battery.getVoltage());
-        telemetry.update();
+        telemetry.update();*/
 
 
 //Below Here is the Old Open Loop Controls for the FlyWheel
         //telemetry.addData("Shooter Velocity Target", shooterTargetRPM);
 
         //this is for the servos on the side of the intake
-        if(gamepad1.left_trigger>0.1){
-            rightIntakeServo.setPower(1);
-            leftIntakeServo.setPower(1);
+        /*if(gamepad1.left_trigger>0.1){
+            pollenTransfer.setPower(1);
+            nectarTransfer.setPower(1);
         }else{
-            rightIntakeServo.setPower(0);
-            leftIntakeServo.setPower(0);
-        }
+            pollenTransfer.setPower(0);
+            nectarTransfer.setPower(0);
+        }*/
 
         //this is for the transfer servo
-        if(gamepad1.right_bumper){
-            transferServo.setPower(1);
-
-        }else if(gamepad1.left_bumper){
-            transferServo.setPower(-1);
-        } else {
+        if(gamepad1.right_trigger>0.1){
+            nectarTransfer.setPosition(90);
+            transferServo.setPower(0.2);
+        }else if (gamepad1.left_trigger>0.1){
+            transferServo.setPower(0.3);
+            pollenTransfer.setPower(0.2);
+        }else{
+            nectarTransfer.setPosition(0);
             transferServo.setPower(0);
+            pollenTransfer.setPower(0);
         }
 
 
         //Controls Intake Motor
         if(gamepad1.x){
-            intakeMotor.setPower(-1);
+            intake.setPower(-.2);
         }else{
-            intakeMotor.setPower(gamepad1.left_trigger);
+            intake.setPower(0);
         }
 
 
@@ -245,14 +261,12 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
     @Override
     public void stop() {
-        frontLeftMotor.setPower(0);
-        rearLeftMotor.setPower(0);
-        frontRightMotor.setPower(0);
-        rearRightMotor.setPower(0);
-        intakeMotor.setPower(0);
-        shooterMotor.setPower(0);
-        rightIntakeServo.setPower(0);
-        leftIntakeServo.setPower(0);
+        leftFront.setPower(0);
+        leftBack.setPower(0);
+        rightFront.setPower(0);
+        rightBack.setPower(0);
+        intake.setPower(0);
+        nectarShooter.setPower(0);
         transferServo.setPower(0);
     }
 
