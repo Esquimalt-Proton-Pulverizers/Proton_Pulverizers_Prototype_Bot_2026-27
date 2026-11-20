@@ -48,8 +48,6 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private VoltageSensor battery;
     private final ElapsedTime timer = new ElapsedTime();
 
-    private double targetRPMPollen = 4600;
-    private double targetRPMNectar = 3500;
     private double targetTPSPollen;
     private double targetTPSNectar;
 
