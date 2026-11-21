@@ -48,6 +48,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private VoltageSensor battery;
     private final ElapsedTime timer = new ElapsedTime();
 
+    private double targetRPMPollen = 4350; //Consistant so far
+    private double targetRPMNectar = 3550; //Consistant when facing forward
     private double targetTPSPollen;
     private double targetTPSNectar;
 
@@ -77,6 +79,7 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
         nectarShooter.setDirection(DcMotorSimple.Direction.FORWARD);
         pollenShooter.setDirection(DcMotorSimple.Direction.REVERSE);
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
 
         pollenTransfer.setDirection(CRServo.Direction.FORWARD);
         nectarTransfer.setDirection(Servo.Direction.FORWARD);
@@ -96,6 +99,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         nectarShooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         nectarShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         nectarShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
@@ -122,7 +127,7 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
 
         telemetry.addLine("D-pad Up/Down: target +/- " + (int) RPM_STEP + " RPM");
-        telemetry.addLine("X: stop flywheel");
+        //telemetry.addLine("X: stop flywheel");
         telemetry.update();
     }
 
@@ -237,10 +242,10 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         //this is for the transfer servo
         if(gamepad1.right_trigger>0.1){
             nectarTransfer.setPosition(90);
-            transferServo.setPower(0.2);
+            transferServo.setPower(0.1);
         }else if (gamepad1.left_trigger>0.1){
-            transferServo.setPower(0.3);
-            pollenTransfer.setPower(0.2);
+            transferServo.setPower(0.1);
+            pollenTransfer.setPower(0.3);
         }else{
             nectarTransfer.setPosition(0);
             transferServo.setPower(0);
@@ -249,9 +254,11 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
 
         //Controls Intake Motor
-        if(gamepad1.x){
+        if(gamepad1.a){
+            intake.setPower(.2);
+        }else if (gamepad1.x) {
             intake.setPower(-.2);
-        }else{
+        }else {
             intake.setPower(0);
         }
 
