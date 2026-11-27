@@ -60,6 +60,7 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private boolean lastDown = false;
     private boolean lastRight = false;
     private boolean lastLeft = false;
+    private boolean lastA = false;
 
 
 
@@ -142,8 +143,9 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         boolean down = gamepad1.dpad_down;
         boolean left = gamepad1.dpad_left;
         boolean right = gamepad1.dpad_right;
+        boolean A = gamepad1.a;
         boolean intakebool = false;
-        long stopTime = 0;
+
 
 
 
@@ -232,19 +234,7 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         telemetry.addData("Actual RPM Nectar", "%.0f", actualRPMNectar);
 
 
-        // ---- Telemetry ----
 
-        /*telemetry.addData("Target RPM Nectar", "%.0f", targetRPMNectar);
-
-        telemetry.addData("Error RPM Nectar", "%.0f", targetRPMNectar - actualRPMNectar);
-        telemetry.addData("Power Nectar", "%.3f", nectarShooter.getPower());
-
-        telemetry.addData("Target RPM Pollen", "%.0f", targetRPMPollen);
-
-        telemetry.addData("Error RPM Pollen", "%.0f", targetRPMPollen - actualRPMPollen);
-        telemetry.addData("Power Pollen", "%.3f", pollenShooter.getPower());
-        telemetry.addData("Battery", "%.2f V", battery.getVoltage());
-        telemetry.update();*/
 
 
 
@@ -261,21 +251,11 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
             pollenTransfer.setPower(0);
         }
         
-// This code is for the pollenTransfer to shoot one pollen at a time per click of "a" (not done)
 
-//        if (gamepad1.a) {
-//            stopTime = System.currentTimeMillis() + 1000;
-//        }
-//
-//        if(stopTime > System.currentTimeMillis()) {
-//            pollenTransfer.setPower(0.2);
-//        } else {
-//            pollenTransfer.setPower(0.0);
-//        }
 
 
         //Controls Intake Motor
-        if(gamepad1.a) {
+        if(A && !lastA) {
             intakebool = !intakebool;
         }
 
