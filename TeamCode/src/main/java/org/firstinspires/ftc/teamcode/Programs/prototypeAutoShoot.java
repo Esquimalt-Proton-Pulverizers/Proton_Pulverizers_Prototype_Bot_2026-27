@@ -50,6 +50,8 @@ public class prototypeAutoShoot extends LinearOpMode {
         leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
         pollenShooter.setDirection(DcMotorSimple.Direction.REVERSE);
         pollenTransfer.setDirection(CRServo.Direction.FORWARD);
+
+
         transferServo.setDirection(CRServo.Direction.FORWARD);
         intake.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -78,6 +80,7 @@ public class prototypeAutoShoot extends LinearOpMode {
             double errorPollen = targetTPSPollen - currentTPSPollen;
             double feedForwardPollen = kF * targetTPSPollen;
             double proportionalPollen = kP * errorPollen;
+
             double commandedPowerPollen = Range.clip(feedForwardPollen + proportionalPollen, 0.0, 1.0);
             pollenShooter.setPower(commandedPowerPollen * voltageErrorFix);
 
