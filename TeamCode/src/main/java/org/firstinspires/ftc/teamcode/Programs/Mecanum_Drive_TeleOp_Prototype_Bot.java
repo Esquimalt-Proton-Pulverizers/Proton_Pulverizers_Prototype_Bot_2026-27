@@ -32,6 +32,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
 
 
+
+
     //These are all the variables for the PIDF For the FlyWheel 1
     static final double TICKS_PER_REV = 28.0;
     static final double MAX_RPM = 6000.0;
@@ -140,6 +142,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         boolean down = gamepad1.dpad_down;
         boolean left = gamepad1.dpad_left;
         boolean right = gamepad1.dpad_right;
+        boolean intakebool = false;
+
 
         if (up && !lastUp) targetRPMPollen = Math.min(MAX_RPM, targetRPMPollen + RPM_STEP);
         if (down && !lastDown) targetRPMPollen = Math.max(0.0  , targetRPMPollen - RPM_STEP);
@@ -238,17 +242,6 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         telemetry.update();*/
 
 
-//Below Here is the Old Open Loop Controls for the FlyWheel
-        //telemetry.addData("Shooter Velocity Target", shooterTargetRPM);
-
-        //this is for the servos on the side of the intake
-        /*if(gamepad1.left_trigger>0.1){
-            pollenTransfer.setPower(1);
-            nectarTransfer.setPower(1);
-        }else{
-            pollenTransfer.setPower(0);
-            nectarTransfer.setPower(0);
-        }*/
 
         //this is for the transfer servo
         if(gamepad1.right_trigger>0.1){
@@ -265,13 +258,23 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
 
         //Controls Intake Motor
-        if(gamepad1.a){
-            intake.setPower(.2);
-        }else if (gamepad1.x) {
-            intake.setPower(-.1);
-        }else {
-            intake.setPower(0);
+        if(gamepad1.a) {
+            if (!intakebool) {
+                intakebool = true;
+            } else {
+                intakebool = false;
+            }
         }
+
+        if(gamepad1.x){
+            intake.setPower(-0.1);
+        } else if(intakebool) {
+            intake.setPower(0.2);
+        } else {
+            intake.setPower(0.0);
+        }
+
+
 
 
     }
