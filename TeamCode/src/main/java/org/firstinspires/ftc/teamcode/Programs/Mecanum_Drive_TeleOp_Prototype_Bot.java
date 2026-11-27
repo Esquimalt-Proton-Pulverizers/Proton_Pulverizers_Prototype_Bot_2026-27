@@ -276,11 +276,7 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
         //Controls Intake Motor
         if(gamepad1.a) {
-            if (!intakebool) {
-                intakebool = true;
-            } else {
-                intakebool = false;
-            }
+            intakebool = !intakebool;
         }
 
         if(gamepad1.x){
