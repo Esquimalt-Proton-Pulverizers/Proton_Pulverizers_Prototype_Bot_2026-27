@@ -258,7 +258,7 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
             transferServo.setPower(0.1);
         }else if (gamepad1.left_trigger>0.1){
             transferServo.setPower(0.1);
-            pollenTransfer.setPower(0.3);
+            pollenTransfer.setPower(0.2);
         }else{
             nectarTransfer.setPosition(0);
             transferServo.setPower(0);
