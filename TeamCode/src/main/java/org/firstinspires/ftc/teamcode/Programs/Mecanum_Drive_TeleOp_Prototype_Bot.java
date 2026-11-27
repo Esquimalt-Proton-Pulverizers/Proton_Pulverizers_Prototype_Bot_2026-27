@@ -141,6 +141,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         boolean left = gamepad1.dpad_left;
         boolean right = gamepad1.dpad_right;
 
+        double voltageErrorFix = 12.8 / battery.getVoltage();
+
         if (up && !lastUp) targetRPMPollen = Math.min(MAX_RPM, targetRPMPollen + RPM_STEP);
         if (down && !lastDown) targetRPMPollen = Math.max(0.0  , targetRPMPollen - RPM_STEP);
         if (right && !lastRight) targetRPMNectar = Math.min(MAX_RPM, targetRPMNectar + RPM_STEP);
@@ -177,8 +179,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         double commandedPowerPollen = Range.clip(feedForwardPollen + proportionalPollen, 0.0, 1.0);
 
 
-        pollenShooter.setPower(commandedPowerPollen * 12.8 / battery.getVoltage());
-        nectarShooter.setPower(commandedPowerNectar * 12.8 / battery.getVoltage());
+        pollenShooter.setPower(commandedPowerPollen * voltageErrorFix);
+        nectarShooter.setPower(commandedPowerNectar * voltageErrorFix);
 
         //Field Centric Code
         double y  = -gamepad1.left_stick_y;
@@ -207,10 +209,10 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
 
 
-        leftFront.setPower(flPower * speed);
-        leftBack.setPower(blPower * speed * 0.8);
-        rightFront.setPower(frPower * speed);
-        rightBack.setPower(brPower * speed * 0.8);
+        leftFront.setPower(flPower * speed * voltageErrorFix);
+        leftBack.setPower(blPower * speed * 0.8 * voltageErrorFix);
+        rightFront.setPower(frPower * speed * voltageErrorFix);
+        rightBack.setPower(brPower * speed * 0.8 * voltageErrorFix);
 
         telemetry.addData("Heading (deg)", Math.toDegrees(botHeading));
         telemetry.addData("FL/FR", "%.2f / %.2f", flPower, frPower);
