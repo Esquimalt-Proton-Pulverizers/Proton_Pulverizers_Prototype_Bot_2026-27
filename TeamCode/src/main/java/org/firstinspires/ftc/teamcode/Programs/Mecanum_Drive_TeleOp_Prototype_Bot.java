@@ -143,6 +143,9 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         boolean left = gamepad1.dpad_left;
         boolean right = gamepad1.dpad_right;
         boolean intakebool = false;
+        long stopTime = 0;
+
+
 
 
         if (up && !lastUp) targetRPMPollen = Math.min(MAX_RPM, targetRPMPollen + RPM_STEP);
@@ -255,6 +258,18 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
             transferServo.setPower(0);
             pollenTransfer.setPower(0);
         }
+        
+// This code is for the pollenTransfer to shoot one pollen at a time per click of "a" (not done)
+
+//        if (gamepad1.a) {
+//            stopTime = System.currentTimeMillis() + 1000;
+//        }
+//
+//        if(stopTime > System.currentTimeMillis()) {
+//            pollenTransfer.setPower(0.2);
+//        } else {
+//            pollenTransfer.setPower(0.0);
+//        }
 
 
         //Controls Intake Motor
@@ -276,7 +291,6 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
 
 
-
     }
 
     @Override
@@ -293,4 +307,5 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private double getHeadingRadians() {
         return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
     }
+
 }
