@@ -62,6 +62,9 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private boolean lastLeft = false;
     private boolean lastA = false;
 
+    // Intake toggle state - persists between loop() calls
+    private boolean intakeOn = false;
+
 
 
     @Override
@@ -144,7 +147,6 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         boolean left = gamepad1.dpad_left;
         boolean right = gamepad1.dpad_right;
         boolean A = gamepad1.a;
-        boolean intakebool = false;
 
 
 
@@ -164,6 +166,7 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         lastDown = down;
         lastRight = right;
         lastLeft = left;
+        lastA = A;
 
         // Target velocity in encoder counts per second
         // I think this part is reapeated? double targetTicksPerSec = (targetRPMPollen / 60.0) * TICKS_PER_REV;
@@ -254,14 +257,15 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
 
 
-        //Controls Intake Motor
+        //Controls Intake Motor - Toggle with A button
         if(A && !lastA) {
-            intakebool = !intakebool;
+            intakeOn = !intakeOn;
         }
 
         if(gamepad1.x){
+            // X button reverses intake
             intake.setPower(-0.1);
-        } else if(intakebool) {
+        } else if(intakeOn) {
             intake.setPower(0.2);
         } else {
             intake.setPower(0.0);
