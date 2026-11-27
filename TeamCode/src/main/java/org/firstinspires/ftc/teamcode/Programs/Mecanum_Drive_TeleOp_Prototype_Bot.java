@@ -166,7 +166,6 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         lastDown = down;
         lastRight = right;
         lastLeft = left;
-        lastA = A;
 
         // Target velocity in encoder counts per second
         // I think this part is reapeated? double targetTicksPerSec = (targetRPMPollen / 60.0) * TICKS_PER_REV;
@@ -261,6 +260,7 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         if(A && !lastA) {
             intakeOn = !intakeOn;
         }
+        lastA = A;
 
         if(gamepad1.x){
             // X button reverses intake
