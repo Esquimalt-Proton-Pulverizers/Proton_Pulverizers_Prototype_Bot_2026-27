@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 @Autonomous
 public class prototypeAutoShoot extends LinearOpMode {
@@ -21,10 +22,11 @@ public class prototypeAutoShoot extends LinearOpMode {
 
     static final double TICKS_PER_REV = 28.0;
     static final double MAX_RPM = 6000.0;
-    private double targetRPMPollen = 4300;
+    private double targetRPMPollen = 1600;
     private double targetTPSPollen;
     public static double kF = 0.00038;
     public static double kP = 0.00060;
+    private VoltageSensor battery;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -65,21 +67,32 @@ public class prototypeAutoShoot extends LinearOpMode {
 
         // Run until the end of the match (driver presses STOP)
         if (opModeIsActive()) {
+
+            // Get motors up to speed with PID
+
+            targetTPSPollen = targetRPMPollen / 60 * TICKS_PER_REV;
             double currentTPSPollen = pollenShooter.getVelocity();
             double currentRpmPollen = (currentTPSPollen / 60) * TICKS_PER_REV;
             double errorPollen = targetTPSPollen - currentTPSPollen;
             double feedForwardPollen = kF * targetTPSPollen;
             double proportionalPollen = kP * errorPollen;
             double commandedPowerPollen = Range.clip(feedForwardPollen + proportionalPollen, 0.0, 1.0);
-            pollenShooter.setPower(commandedPowerPollen);
+            pollenShooter.setPower(commandedPowerPollen * 12.8 / battery.getVoltage());
 
             sleep(2000);
+
+            // Shooting time baby
+
+            telemetry.addData("PollenRPM", currentRpmPollen);
+            telemetry.update();
 
             transferServo.setPower(0.1);
             pollenTransfer.setPower(0.3);
             intake.setPower(.2);
 
-            sleep(5000);
+            sleep(10000);
+
+            // We going forward now
 
             transferServo.setPower(0);
             pollenTransfer.setPower(0);
@@ -92,19 +105,34 @@ public class prototypeAutoShoot extends LinearOpMode {
 
             sleep(100);
 
+            // NVM we going left
+
             leftFront.setPower(-.5);
             rightFront.setPower(.5);
             leftBack.setPower(.5);
             rightBack.setPower(-.5);
 
-            sleep(500);
+            sleep(1450);
+
+            // NOW we go forward
 
             leftFront.setPower(.5);
             rightFront.setPower(.5);
             leftBack.setPower(.5);
             rightBack.setPower(.5);
 
-            sleep(2500);
+            sleep(2000);
+
+            // Go left just a smidge
+
+            leftFront.setPower(-.5);
+            rightFront.setPower(.5);
+            leftBack.setPower(.5);
+            rightBack.setPower(-.5);
+
+            sleep(250);
+
+            // STOP
 
             leftFront.setPower(0);
             rightFront.setPower(0);

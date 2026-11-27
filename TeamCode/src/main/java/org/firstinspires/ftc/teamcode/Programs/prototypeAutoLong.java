@@ -41,8 +41,8 @@ public class prototypeAutoLong extends LinearOpMode {
 
             leftFront.setPower(-0.5);
             rightFront.setPower(0.5);
-            leftBack.setPower(-0.5);
             rightBack.setPower(0.5);
+            leftBack.setPower(-0.5);
 
             sleep(2650);
 

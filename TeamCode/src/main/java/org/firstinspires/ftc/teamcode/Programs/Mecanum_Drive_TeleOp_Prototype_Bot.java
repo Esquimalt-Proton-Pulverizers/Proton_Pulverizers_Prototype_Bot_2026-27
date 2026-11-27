@@ -205,10 +205,12 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         double frPower = (rotY - rotX - rx) / denominator;
         double brPower = (rotY + rotX - rx) / denominator;
 
+
+
         leftFront.setPower(flPower * speed);
-        leftBack.setPower(blPower * speed);
+        leftBack.setPower(blPower * speed * 0.8);
         rightFront.setPower(frPower * speed);
-        rightBack.setPower(brPower * speed);
+        rightBack.setPower(brPower * speed * 0.8);
 
         telemetry.addData("Heading (deg)", Math.toDegrees(botHeading));
         telemetry.addData("FL/FR", "%.2f / %.2f", flPower, frPower);
