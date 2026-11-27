@@ -177,8 +177,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         double commandedPowerPollen = Range.clip(feedForwardPollen + proportionalPollen, 0.0, 1.0);
 
 
-        pollenShooter.setPower(commandedPowerPollen);
-        nectarShooter.setPower(commandedPowerNectar);
+        pollenShooter.setPower(commandedPowerPollen * 12.8 / battery.getVoltage());
+        nectarShooter.setPower(commandedPowerNectar * 12.8 / battery.getVoltage());
 
         //Field Centric Code
         double y  = -gamepad1.left_stick_y;

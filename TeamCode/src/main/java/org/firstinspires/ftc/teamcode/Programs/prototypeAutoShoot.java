@@ -22,7 +22,7 @@ public class prototypeAutoShoot extends LinearOpMode {
 
     static final double TICKS_PER_REV = 28.0;
     static final double MAX_RPM = 6000.0;
-    private double targetRPMPollen = 1600;
+    private double targetRPMPollen = 1700;
     private double targetTPSPollen;
     public static double kF = 0.00038;
     public static double kP = 0.00060;
@@ -56,6 +56,7 @@ public class prototypeAutoShoot extends LinearOpMode {
         pollenShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         pollenShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        battery = hardwareMap.voltageSensor.iterator().next();
 
         // Display initialization status
         telemetry.addData("Status", "Initialized");
@@ -72,12 +73,13 @@ public class prototypeAutoShoot extends LinearOpMode {
 
             targetTPSPollen = targetRPMPollen / 60 * TICKS_PER_REV;
             double currentTPSPollen = pollenShooter.getVelocity();
+            double voltageErrorFix = 12.8 / battery.getVoltage();
             double currentRpmPollen = (currentTPSPollen / 60) * TICKS_PER_REV;
             double errorPollen = targetTPSPollen - currentTPSPollen;
             double feedForwardPollen = kF * targetTPSPollen;
             double proportionalPollen = kP * errorPollen;
             double commandedPowerPollen = Range.clip(feedForwardPollen + proportionalPollen, 0.0, 1.0);
-            pollenShooter.setPower(commandedPowerPollen * 12.8 / battery.getVoltage());
+            pollenShooter.setPower(commandedPowerPollen * voltageErrorFix);
 
             sleep(2000);
 
@@ -96,39 +98,38 @@ public class prototypeAutoShoot extends LinearOpMode {
 
             transferServo.setPower(0);
             pollenTransfer.setPower(0);
-            intake.setPower(0);
 
-            leftFront.setPower(.5);
-            rightFront.setPower(.5);
-            leftBack.setPower(.5);
-            rightBack.setPower(.5);
+            leftFront.setPower(.5 * voltageErrorFix);
+            rightFront.setPower(.5 * voltageErrorFix);
+            leftBack.setPower(.5 * voltageErrorFix);
+            rightBack.setPower(.5 * voltageErrorFix);
 
             sleep(100);
 
             // NVM we going left
 
-            leftFront.setPower(-.5);
-            rightFront.setPower(.5);
-            leftBack.setPower(.5);
-            rightBack.setPower(-.5);
+            leftFront.setPower(-.5 * voltageErrorFix);
+            rightFront.setPower(.5 * voltageErrorFix);
+            leftBack.setPower(.5 * voltageErrorFix);
+            rightBack.setPower(-.5 * voltageErrorFix);
 
             sleep(1450);
 
             // NOW we go forward
 
-            leftFront.setPower(.5);
-            rightFront.setPower(.5);
-            leftBack.setPower(.5);
-            rightBack.setPower(.5);
+            leftFront.setPower(.5 * voltageErrorFix);
+            rightFront.setPower(.5 * voltageErrorFix);
+            leftBack.setPower(.5 * voltageErrorFix);
+            rightBack.setPower(.5 * voltageErrorFix);
 
             sleep(2000);
 
             // Go left just a smidge
 
-            leftFront.setPower(-.5);
-            rightFront.setPower(.5);
-            leftBack.setPower(.5);
-            rightBack.setPower(-.5);
+            leftFront.setPower(-.5 * voltageErrorFix);
+            rightFront.setPower(.5 * voltageErrorFix);
+            leftBack.setPower(.5 * voltageErrorFix);
+            rightBack.setPower(-.5 * voltageErrorFix);
 
             sleep(250);
 
@@ -138,6 +139,7 @@ public class prototypeAutoShoot extends LinearOpMode {
             rightFront.setPower(0);
             leftBack.setPower(0);
             rightBack.setPower(0);
+            intake.setPower(0);
 
         }
     }
