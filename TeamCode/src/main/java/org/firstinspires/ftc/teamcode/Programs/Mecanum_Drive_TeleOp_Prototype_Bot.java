@@ -62,13 +62,16 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private boolean lastLeft = false;
     private boolean lastA = false;
 
-    // Intake toggle state - persists between loop() calls
+    // Intake toggle state
     private boolean intakeOn = false;
 
 
 
     @Override
     public void init() {
+
+        // All the amazing startup thingies
+
         rightFront = hardwareMap.get(DcMotor.class, "rightFront");
         leftFront = hardwareMap.get(DcMotor.class, "leftFront");
         rightBack = hardwareMap.get(DcMotor.class, "rightBack");
@@ -130,27 +133,23 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
         nectarShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         pollenShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        // flywheel.setDirection(DcMotor.Direction.REVERSE);
 
-
-        telemetry.addLine("D-pad Up/Down: target +/- " + (int) RPM_STEP + " RPM");
-        //telemetry.addLine("X: stop flywheel");
+        telemetry.addLine("D-pad Up/Down: target pollen +/- " + (int) RPM_STEP + " RPM");
+        telemetry.addLine("D-pad Right/Left: target nectar +/- " + (int) RPM_STEP + " RPM");
         telemetry.update();
     }
 
     @Override
     public void loop() {
 
-        //Variables for the PIDF Control for the Flywheel
+        // Let you change the RPM 1 step at a time
         boolean up = gamepad1.dpad_up;
         boolean down = gamepad1.dpad_down;
         boolean left = gamepad1.dpad_left;
         boolean right = gamepad1.dpad_right;
         boolean A = gamepad1.a;
 
-
-
-
+        // Temp fix of voltage so the bot is more consistant
 
         double voltageErrorFix = 12.8 / battery.getVoltage();
 
@@ -166,9 +165,6 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         lastDown = down;
         lastRight = right;
         lastLeft = left;
-
-        // Target velocity in encoder counts per second
-        // I think this part is reapeated? double targetTicksPerSec = (targetRPMPollen / 60.0) * TICKS_PER_REV;
 
         // Current speed readings
         double currentTPSNectar = nectarShooter.getVelocity();

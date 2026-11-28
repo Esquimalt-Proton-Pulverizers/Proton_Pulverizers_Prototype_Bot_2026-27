@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous
-public class prototypeAutoLong extends LinearOpMode {
+public class prototypeAutoParkShort extends LinearOpMode {
 
     private DcMotor rightFront, leftFront, rightBack, leftBack;
     private ElapsedTime runtime = new ElapsedTime();
@@ -41,10 +41,10 @@ public class prototypeAutoLong extends LinearOpMode {
 
             leftFront.setPower(-0.5);
             rightFront.setPower(0.5);
-            rightBack.setPower(0.5);
             leftBack.setPower(-0.5);
+            rightBack.setPower(0.5);
 
-            sleep(2650);
+            sleep(2000);
 
             // Stop the robot
             telemetry.addData("Status", "Stopping");
