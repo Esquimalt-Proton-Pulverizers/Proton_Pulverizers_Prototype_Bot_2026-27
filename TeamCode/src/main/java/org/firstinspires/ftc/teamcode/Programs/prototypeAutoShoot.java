@@ -134,7 +134,7 @@ public class prototypeAutoShoot extends LinearOpMode {
             leftBack.setPower(.5 * voltageErrorFix);
             rightBack.setPower(-.5 * voltageErrorFix);
 
-            sleep(250);
+            sleep(450);
 
             // STOP
 

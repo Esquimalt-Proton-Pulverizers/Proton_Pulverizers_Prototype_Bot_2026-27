@@ -19,20 +19,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
     private DcMotor rightFront, leftFront, rightBack, leftBack;
-
     private DcMotor intake;
-
     private DcMotorEx nectarShooter;
     private DcMotorEx pollenShooter;
-
     private CRServo pollenTransfer, transferServo;
     private Servo nectarTransfer;
-
     private IMU imu;
-
-
-
-
 
     //These are all the variables for the PIDF For the FlyWheel 1
     static final double TICKS_PER_REV = 28.0;
