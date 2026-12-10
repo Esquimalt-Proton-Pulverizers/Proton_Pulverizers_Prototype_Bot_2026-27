@@ -26,27 +26,30 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private Servo nectarTransfer;
     private IMU imu;
 
-    //These are all the variables for the PIDF For the FlyWheel 1
+    //These are all the variables for the PIDF For both shooters
     static final double TICKS_PER_REV = 28.0;
     static final double MAX_RPM = 6000.0;
     static final double MAX_TPS = MAX_RPM / 60 * TICKS_PER_REV; // 2800
     static final double NOMINAL_VOLTS = 12.0;
 
-    // ---- Gains: edit these and redeploy ----
+    // PID stuff
     public static double kF = 0.00038; // Feedforward gain
     public static double kP = 0.00060; // Proportional gain
 
-
+    // Change this if you want to change how much RPM changes per press
     static final double RPM_STEP = 50;
 
     private VoltageSensor battery;
     private final ElapsedTime timer = new ElapsedTime();
 
+    // Adjust these to change starting RPM
+
     private double targetRPMPollen = 4300;
-    private double targetRPMNectar = 3650;
+    private double targetRPMNectar = 3400;
     private double targetTPSPollen;
     private double targetTPSNectar;
 
+    // These are used to make single press inputs
 
     private boolean lastUp = false;
     private boolean lastDown = false;
@@ -121,8 +124,6 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
         battery = hardwareMap.voltageSensor.iterator().next();
 
-
-
         nectarShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         pollenShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
@@ -141,22 +142,27 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         boolean right = gamepad1.dpad_right;
         boolean A = gamepad1.a;
 
+        lastUp = up;
+        lastDown = down;
+        lastRight = right;
+        lastLeft = left;
+
         // Temp fix of voltage so the bot is more consistant
 
         double voltageErrorFix = 12.8 / battery.getVoltage();
+
+        // RPM stepping code
 
         if (up && !lastUp) targetRPMPollen = Math.min(MAX_RPM, targetRPMPollen + RPM_STEP);
         if (down && !lastDown) targetRPMPollen = Math.max(0.0  , targetRPMPollen - RPM_STEP);
         if (right && !lastRight) targetRPMNectar = Math.min(MAX_RPM, targetRPMNectar + RPM_STEP);
         if (left && !lastLeft) targetRPMNectar = Math.max(0.0  , targetRPMNectar - RPM_STEP);
 
+        // Hardware things
+
         targetTPSPollen = targetRPMPollen / 60 * TICKS_PER_REV;
         targetTPSNectar = targetRPMNectar / 60 * TICKS_PER_REV;
 
-        lastUp = up;
-        lastDown = down;
-        lastRight = right;
-        lastLeft = left;
 
         // Current speed readings
         double currentTPSNectar = nectarShooter.getVelocity();
@@ -170,6 +176,8 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
 
         // Prevent reversing by clamping lower bound to 0.0
         double commandedPowerNectar = Range.clip(feedForwardNectar + proportionalNectar, 0.0, 1.0);
+
+        // PID math YAY
 
         double errorPollen = targetTPSPollen - currentTPSPollen;
         double feedForwardPollen = kF * targetTPSPollen;
@@ -223,14 +231,9 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         telemetry.addData("Actual RPM Pollen", "%.0f", actualRPMPollen);
         telemetry.addData("Actual RPM Nectar", "%.0f", actualRPMNectar);
 
-
-
-
-
-
-        //this is for the transfer servo
+        //this is for the transfer servos
         if(gamepad1.right_trigger>0.1){
-            nectarTransfer.setPosition(75 );
+            nectarTransfer.setPosition(70);
             transferServo.setPower(0.1);
         }else if (gamepad1.left_trigger>0.1){
             transferServo.setPower(0.1);
