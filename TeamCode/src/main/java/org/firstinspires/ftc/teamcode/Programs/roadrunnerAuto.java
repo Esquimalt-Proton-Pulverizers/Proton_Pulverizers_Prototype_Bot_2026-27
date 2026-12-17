@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.Programs;
 
+import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -17,7 +19,7 @@ import org.firstinspires.ftc.teamcode.MecanumDrive;
 @Autonomous
 public class roadrunnerAuto extends LinearOpMode {
     public class shooterSystem {
-        void shooterSystem(){
+        public shooterSystem(){
             pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenShooter");
             pollenTransfer = hardwareMap.get(CRServo.class, "pollenTransfer");
             transferServo = hardwareMap.get(CRServo.class, "transferServo");
@@ -47,7 +49,7 @@ public class roadrunnerAuto extends LinearOpMode {
     public class driveSystem {
         public double DISTANCE = 64;
         public MecanumDrive drive;
-        void driveSystem(){
+        public driveSystem(){
             rightFront = hardwareMap.get(DcMotor.class, "rightFront");
             leftFront = hardwareMap.get(DcMotor.class, "leftFront");
             rightBack = hardwareMap.get(DcMotor.class, "rightBack");
@@ -104,10 +106,28 @@ public class roadrunnerAuto extends LinearOpMode {
         // Run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
             Actions.runBlocking(
-                    drivesystem.drive.actionBuilder(new Pose2d(0, 0, 0))
-                            .lineToX(drivesystem.DISTANCE)
-                            .lineToX(0)
-                            .build());
+                    drivesystem.drive.actionBuilder(new Pose2d(-16, -62, Math.toRadians(90)))
+                            .turn(Math.toRadians(90))
+                            .stopAndAdd(telemetryPacket -> {
+                                shootersystem.shoot();
+                                return false;
+                            })
+                            .lineToX(-61)
+                            .lineToX(-39)
+                            .turn(Math.toRadians(-90))
+                            .lineToY(58)
+                            .turn(Math.toRadians(-90))
+                            .lineToX(-14)
+                            .turn(Math.toRadians(-90))
+                            .stopAndAdd(telemetryPacket -> {
+                                shootersystem.shoot();
+                                return false;
+                            })
+                            .strafeTo(new Vector2d(-61, 58))
+                            .lineToY(53)
+                            .build()
+            );
+            break;
         }
     }
 }

@@ -16,23 +16,11 @@ public class MeepMeepTesting {
     public static void main(String[] args) {
         MeepMeep meepMeep = new MeepMeep(800);
 
-        RoadRunnerBotEntity myBot = new DefaultBotBuilder(meepMeep)
+        RoadRunnerBotEntity myBot;
+        myBot = new DefaultBotBuilder(meepMeep)
                 // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
                 .setConstraints(60, 60, Math.toRadians(180), Math.toRadians(180), 15)
                 .followTrajectorySequence(drive -> drive.trajectorySequenceBuilder(new Pose2d(-16, -62, Math.toRadians(90)))
-                        //shoot();
-                        .turn(Math.toRadians(90))
-                        .forward(45)
-                        .back(22)
-                        .turn(Math.toRadians(-90))
-                        .forward(120)
-                        .turn(Math.toRadians(-90))
-                        .forward(25)
-                        .turn(Math.toRadians(-90))
-                        //shoot();
-                        .strafeRight(47)
-                        .forward(5)
-                        .build());
 
         Image img = null;
         catch(IOException e) {}
