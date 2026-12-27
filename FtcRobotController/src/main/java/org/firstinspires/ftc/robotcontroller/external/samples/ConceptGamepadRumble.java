@@ -198,3 +198,4 @@ public class ConceptGamepadRumble extends LinearOpMode
         }
     }
 }
+
