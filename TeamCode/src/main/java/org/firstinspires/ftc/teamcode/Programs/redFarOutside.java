@@ -19,7 +19,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 
-@Autonomous
+@Autonomous(group = "RED")
 public class redFarOutside extends LinearOpMode {
     public class shooterSystem {
         public shooterSystem(){
@@ -185,13 +185,9 @@ public class redFarOutside extends LinearOpMode {
         // Run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
             // Build drive actions using Road Runner actionBuilder
-            Action part1 = drivesystem.drive.actionBuilder(new Pose2d(-16, -62, Math.toRadians(90)))
-                    .turn(Math.toRadians(90))
-                    .build();
-
             Action shoot = drivesystem.shootAction(); // shoot + intake
 
-            Action part2 = drivesystem.drive.actionBuilder(new Pose2d(-16, -62, Math.toRadians(180)))
+            Action part1 = drivesystem.drive.actionBuilder(new Pose2d(-16, -62, Math.toRadians(180)))
                     .lineToX(-61)
                     .lineToX(-39)
                     .turn(Math.toRadians(-90))
@@ -201,19 +197,18 @@ public class redFarOutside extends LinearOpMode {
                     .turn(Math.toRadians(-90))
                     .build();
 
-            Action part3 = drivesystem.drive.actionBuilder(new Pose2d(-14, 58, Math.toRadians(-90)))
-                    .strafeTo(new Vector2d(-61, 58))
+            Action part2 = drivesystem.drive.actionBuilder(new Pose2d(-14, 58, Math.toRadians(-90)))
+                    .strafeTo(new Vector2d(-60, 58))
                     .lineToY(53)
                     .build();
 
             // Execute all actions in sequence: drive -> shoot -> drive -> shoot -> drive
             Actions.runBlocking(
                     new SequentialAction(
+                            shoot,
                             part1,
                             shoot,
-                            part2,
-                            shoot,
-                            part3
+                            part2
                     )
             );
             break;

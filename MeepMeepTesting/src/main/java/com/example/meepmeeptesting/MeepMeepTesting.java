@@ -34,7 +34,7 @@ public class MeepMeepTesting {
                                 .build());
 
         Image img = null;
-        try { img = ImageIO.read(new File("C:/Users/Charlie/Pictures/field_field.png/")); } //Set this to your image path and instead of \ use /
+        try { img = ImageIO.read(new File("C:/Users/Fulch/Downloads/field_field.png/")); } //Set this to your image path and instead of \ use /
         catch(IOException e) {}
 
         meepMeep.setBackground(img)
