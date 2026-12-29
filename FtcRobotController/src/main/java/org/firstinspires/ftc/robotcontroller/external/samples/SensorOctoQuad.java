@@ -154,3 +154,4 @@ public class SensorOctoQuad extends LinearOpMode {
         velPerp  = octoquad.readSingleVelocity_Caching(ODO_PERP)  * 20;  // scale up to cps
     }
 }
+

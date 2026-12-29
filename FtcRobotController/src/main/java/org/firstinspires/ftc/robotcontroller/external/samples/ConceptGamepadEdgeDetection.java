@@ -106,3 +106,4 @@ public class ConceptGamepadEdgeDetection extends LinearOpMode {
         telemetry.update();
     }
 }
+
