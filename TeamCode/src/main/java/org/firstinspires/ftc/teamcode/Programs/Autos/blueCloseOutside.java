@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Programs;
+package org.firstinspires.ftc.teamcode.Programs.Autos;
 
 import androidx.annotation.NonNull;
 
@@ -19,8 +19,8 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 
-@Autonomous(group = "RED")
-public class redFarOutside extends LinearOpMode {
+@Autonomous(group = "BLUE")
+public class blueCloseOutside extends LinearOpMode {
     public class shooterSystem {
         public shooterSystem(){
             pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenShooter");
@@ -187,19 +187,21 @@ public class redFarOutside extends LinearOpMode {
             // Build drive actions using Road Runner actionBuilder
             Action shoot = drivesystem.shootAction(); // shoot + intake
 
-            Action part1 = drivesystem.drive.actionBuilder(new Pose2d(-16, -62, Math.toRadians(180)))
-                    .lineToX(-61)
-                    .lineToX(-39)
-                    .turn(Math.toRadians(-90))
-                    .lineToY(58)
-                    .turn(Math.toRadians(-90))
-                    .lineToX(-14)
-                    .turn(Math.toRadians(-90))
+            // MIRRORED from redCloseOutside: 180° rotation about field center (X→-X, Y→-Y, heading+180°)
+            Action part1 = drivesystem.drive.actionBuilder(new Pose2d(16, 62, Math.toRadians(0)))
+                    .lineToX(61)
+                    .lineToX(39)
+                    .turn(Math.toRadians(90))
+                    .lineToY(-58)
+                    .turn(Math.toRadians(90))
+                    .lineToX(14)
+                    .turn(Math.toRadians(90))
                     .build();
 
-            Action part2 = drivesystem.drive.actionBuilder(new Pose2d(-14, 58, Math.toRadians(-90)))
-                    .strafeTo(new Vector2d(-60, 58))
-                    .lineToY(53)
+            Action part2 = drivesystem.drive.actionBuilder(new Pose2d(14, -58, Math.toRadians(90)))
+                    .strafeTo(new Vector2d(52, -58))
+                    .lineToY(-30)
+                    .lineToX(60)
                     .build();
 
             // Execute all actions in sequence: drive -> shoot -> drive -> shoot -> drive

@@ -33,11 +33,12 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     static final double NOMINAL_VOLTS = 12.0;
 
     // PID stuff
-    public static double kF = 0.00038; // Feedforward gain
-    public static double kP = 0.00060; // Proportional gain
+    private static final double kP = 0.0002;   // Proportional gain
+    private static final double kI = 0.00000;   // Integral gain
+    private static final double kD = 0.00000;   // Derivative gain
+    private static final double kF = 0.00038;   // Feedforward gain (dominant term)
 
-    // Change this if you want to change how much RPM changes per press
-    static final double RPM_STEP = 50;
+    private static final double RPM_STEP = 50.0;       // RPM change per D-pad press
 
     private VoltageSensor battery;
     private final ElapsedTime timer = new ElapsedTime();
@@ -48,6 +49,12 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
     private double targetRPMNectar = 3400;
     private double targetTPSPollen;
     private double targetTPSNectar;
+    private double pollenPreviousError = 0.0;
+    private double nectarPreviousError = 0.0;
+    private double pollenIntegral = 0.0;
+    private double nectarIntegral = 0.0;
+    private double pollenLastTime = 0.0;
+    private double nectarLastTime = 0.0;
 
     // These are used to make single press inputs
 
@@ -105,6 +112,9 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         pollenShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         nectarShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
+        timer.reset();
+        pollenLastTime = timer.time();
+        nectarLastTime = timer.time();
 
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
@@ -164,30 +174,66 @@ public class Mecanum_Drive_TeleOp_Prototype_Bot extends OpMode {
         targetTPSNectar = targetRPMNectar / 60 * TICKS_PER_REV;
 
 
-        // Current speed readings
-        double currentTPSNectar = nectarShooter.getVelocity();
-        double currentRpmNectar = (currentTPSNectar / 60) * TICKS_PER_REV;
-        double currentTPSPollen = pollenShooter.getVelocity();
-        double currentRpmPollen = (currentTPSPollen / 60) * TICKS_PER_REV;
-        // PF algorithm math
-        double errorNectar = targetTPSNectar - currentTPSNectar;
-        double feedForwardNectar = kF * targetTPSNectar;
-        double proportionalNectar = kP * errorNectar;
+        double now = timer.time();
+        double pollendT = now - pollenLastTime;
+        if (pollendT <= 0.0001) {
+            pollendT = 0.0001;
+        }
+        double nectarT = now - nectarLastTime;
+        if (nectarT <= 0.0001) {
+            nectarT = 0.0001;
+        }
 
-        // Prevent reversing by clamping lower bound to 0.0
-        double commandedPowerNectar = Range.clip(feedForwardNectar + proportionalNectar, 0.0, 1.0);
+        // Convert target RPM to TPS (ticks per second)
+        double pollenTargetTPS = targetRPMPollen / 60.0 * TICKS_PER_REV;
+        double nectarTargetTPS = targetRPMNectar / 60.0 * TICKS_PER_REV;
 
-        // PID math YAY
+        // Read current velocity in TPS
+        double pollenCurrentTPS = pollenShooter.getVelocity();
+        double pollenCurrentRPM = (pollenCurrentTPS / TICKS_PER_REV) * 60.0;
+        double nectarCurrentTPS = nectarShooter.getVelocity();
+        double nectarCurrentRPM = (pollenCurrentTPS / TICKS_PER_REV) * 60.0;
 
-        double errorPollen = targetTPSPollen - currentTPSPollen;
-        double feedForwardPollen = kF * targetTPSPollen;
-        double proportionalPollen = kP * errorPollen;
+        // Error in TPS
+        double pollenError = pollenTargetTPS - pollenCurrentTPS;
+        double nectarError = nectarTargetTPS - nectarCurrentTPS;
 
-        double commandedPowerPollen = Range.clip(feedForwardPollen + proportionalPollen, 0.0, 1.0);
+        // Proportional term
+        double pollenProportional = kP * pollenError;
+        double nectarProportional = kP * nectarError;
 
+        // Integral term (accumulate error over time)
+        pollenIntegral += pollenError * pollendT;
+        double pollenIntegralTerm = kI * pollenIntegral;
+        nectarIntegral += nectarError * nectarT;
+        double nectarIntegralTerm = kI * nectarIntegral;
 
-        pollenShooter.setPower(commandedPowerPollen * voltageErrorFix);
-        nectarShooter.setPower(commandedPowerNectar * voltageErrorFix);
+        // Derivative term (rate of change of error)
+        double pollenDerivative = (pollenError - pollenPreviousError) / pollendT;
+        double pollenDerivativeTerm = kD * pollenDerivative;
+        double nectarDerivative = (nectarError - nectarPreviousError) / nectarT;
+        double nectarDerivativeTerm = kD * nectarDerivative;
+
+        // Feedforward term (based on target, not error)
+        double pollenFeedForward = kF * pollenTargetTPS;
+        double nectarFeedForward = kF * nectarTargetTPS;
+
+        // Total output power
+        double pollenOutput = pollenProportional + pollenIntegralTerm + pollenDerivativeTerm + pollenFeedForward;
+        double nectarOutput = nectarProportional + nectarIntegralTerm + nectarDerivativeTerm + nectarFeedForward;
+
+        // Clamp output to [0, 1] (prevent reverse)
+        pollenOutput = Range.clip(pollenOutput, 0.0, 1.0);
+        nectarOutput = Range.clip(nectarOutput, 0.0, 1.0);
+
+        // Set motor power
+        pollenShooter.setPower(pollenOutput);
+        nectarShooter.setPower(nectarOutput);
+
+        pollenPreviousError = pollenError;
+        pollenLastTime = now;
+        nectarPreviousError = nectarError;
+        nectarLastTime = now;
 
         //Field Centric Code
         double y  = -gamepad1.left_stick_y;
