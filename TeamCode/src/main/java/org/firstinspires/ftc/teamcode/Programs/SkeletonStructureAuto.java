@@ -189,9 +189,11 @@ public class SkeletonStructureAuto extends LinearOpMode {
             Action shoot = drivesystem.shootAction(); // shoot + intake
 
             Action part1 = drivesystem.drive.actionBuilder(new Pose2d(0, 0, Math.toRadians(0)))
+                    //Add the first part after shooting here
                     .build();
 
             Action part2 = drivesystem.drive.actionBuilder(new Pose2d(0, 0, Math.toRadians(0)))
+                    //After shooting for the second time add the movement code here
                     .build();
             // Execute all actions in sequence: drive -> shoot -> drive -> shoot -> drive
             Actions.runBlocking(

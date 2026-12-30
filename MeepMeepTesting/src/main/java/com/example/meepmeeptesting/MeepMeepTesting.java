@@ -14,7 +14,7 @@ import javax.imageio.ImageIO;
 
 public class MeepMeepTesting {
     public static void main(String[] args) {
-        MeepMeep meepMeep = new MeepMeep(800);
+        MeepMeep meepMeep = new MeepMeep(400);
 
         RoadRunnerBotEntity myBot;
         myBot = new DefaultBotBuilder(meepMeep)
@@ -23,14 +23,15 @@ public class MeepMeepTesting {
                 .followTrajectorySequence(drive -> drive.trajectorySequenceBuilder(new Pose2d(-16, -62, Math.toRadians(90)))
                                 .turn(Math.toRadians(90))
                                 .forward(45)
-                                .back(22)
+                                .back(60)
                                 .turn(Math.toRadians(-90))
                                 .forward(120)
-                                .turn(Math.toRadians(-90))
-                                .forward(25)
-                                .turn(Math.toRadians(-90))
-                                .strafeRight(47)
-                                .forward(5)
+                                .turn(Math.toRadians(180))
+                                .strafeRight(15)
+                                //Shooting oh yeah
+                                .strafeRight(30)
+                                .forward(35)
+                                .strafeRight(15)
                                 .build());
 
         Image img = null;
