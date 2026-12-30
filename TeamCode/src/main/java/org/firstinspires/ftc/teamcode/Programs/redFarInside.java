@@ -20,8 +20,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 
-@Disabled
-@Autonomous
+@Autonomous(group = "RED")
 public class redFarInside extends LinearOpMode {
     public class shooterSystem {
         public shooterSystem(){
